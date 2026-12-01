@@ -1,12 +1,12 @@
 {
   "followers": {
-    "instagram": 36959,
+    "instagram": 37216,
     "tiktok": 13300,
-    "youtube": 26500,
-    "facebook": 4471
+    "youtube": 26600,
+    "facebook": 4474
   },
-  "totalFollowers": 81230,
-  "updated": "2026-11-29",
+  "totalFollowers": 81590,
+  "updated": "2026-12-01",
   "sources": {
     "instagram": true,
     "tiktok": true,
@@ -14,7 +14,7 @@
     "facebook": true
   },
   "views": {
-    "youtube": 39421922
+    "youtube": 39656953
   },
   "likes": {
     "tiktok": 2200000
@@ -1219,27 +1219,35 @@
       "tl": 2200000,
       "iv": 74139078,
       "tv": 31758788
+    },
+    {
+      "d": "2026-12-01",
+      "f": 81590,
+      "yv": 39656953,
+      "tl": 2200000,
+      "iv": 74823322,
+      "tv": 31759214
     }
   ],
   "deep": {
     "igMediaCount": 145,
     "igPosts": 151,
-    "igLikes": 2953271,
-    "igComments": 17969,
-    "igRecentEngagement": 1267,
+    "igLikes": 2965380,
+    "igComments": 18180,
+    "igRecentEngagement": 1269,
     "igRecentCount": 12,
-    "igViews": 74139078,
+    "igViews": 74823322,
     "igViewsCounted": 136,
-    "igViews28": 644537,
+    "igViews28": 912665,
     "ytVideoCount": 114,
-    "updated": "2026-11-29",
-    "igMaxReelViews": 20630503,
+    "updated": "2026-12-01",
+    "igMaxReelViews": 20630540,
     "igReels1M": 8,
     "igCountries": 45,
-    "igReelEngagement": 2968630,
-    "igReelReach": 49920310,
+    "igReelEngagement": 2980951,
+    "igReelReach": 50314253,
     "igTopReelReach": 13161284,
-    "ttViews": 31758788,
+    "ttViews": 31759214,
     "ttTopViews": 18100000,
     "ttOver1M": 4,
     "ttVideoCount": 241,
