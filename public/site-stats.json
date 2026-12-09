@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05",
-  "days30": 47,
-  "days7": 10,
+  "updated": "2026-12-09",
+  "days30": 52,
+  "days7": 9,
   "topPages": [
     {
       "path": "/",
       "title": "Wickie's Kitchen",
-      "count": 35
+      "count": 37
     },
     {
       "path": "/recipes/coconut-lime-braised-chicken",
@@ -16,11 +16,16 @@
     {
       "path": "/how-to",
       "title": "How To",
-      "count": 3
+      "count": 4
     },
     {
       "path": "/recipes/gochujang-chicken",
       "title": "Gochujang Chicken",
+      "count": 2
+    },
+    {
+      "path": "/recipes/spicy-calabrian-chilli-vodka-sauce",
+      "title": "Spicy Calabrian Chilli Vodka Sauce",
       "count": 2
     }
   ]
