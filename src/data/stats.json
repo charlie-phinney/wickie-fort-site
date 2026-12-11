@@ -1,12 +1,12 @@
 {
   "followers": {
-    "instagram": 38735,
+    "instagram": 38841,
     "tiktok": 13300,
-    "youtube": 27900,
+    "youtube": 28000,
     "facebook": 4470
   },
-  "totalFollowers": 84405,
-  "updated": "2026-12-10",
+  "totalFollowers": 84611,
+  "updated": "2026-12-11",
   "sources": {
     "instagram": true,
     "tiktok": true,
@@ -14,7 +14,7 @@
     "facebook": true
   },
   "views": {
-    "youtube": 41598693
+    "youtube": 41922124
   },
   "likes": {
     "tiktok": 2200000
@@ -1281,31 +1281,39 @@
       "tl": 2200000,
       "iv": 78025770,
       "tv": 31762975
+    },
+    {
+      "d": "2026-12-11",
+      "f": 84611,
+      "yv": 41922124,
+      "tl": 2200000,
+      "iv": 78233688,
+      "tv": 31763769
     }
   ],
   "deep": {
     "igMediaCount": 146,
     "igPosts": 152,
-    "igLikes": 3024553,
-    "igComments": 19237,
-    "igRecentEngagement": 1201,
+    "igLikes": 3027829,
+    "igComments": 19295,
+    "igRecentEngagement": 1202,
     "igRecentCount": 12,
-    "igViews": 78025770,
+    "igViews": 78233688,
     "igViewsCounted": 136,
-    "igViews28": 487813,
+    "igViews28": 425030,
     "ytVideoCount": 114,
-    "updated": "2026-12-10",
-    "igMaxReelViews": 20631113,
+    "updated": "2026-12-11",
+    "igMaxReelViews": 20631146,
     "igReels1M": 8,
     "igCountries": 45,
-    "igReelEngagement": 3041093,
-    "igReelReach": 52357015,
-    "igTopReelReach": 13484101,
-    "ttViews": 31762975,
+    "igReelEngagement": 3044426,
+    "igReelReach": 52481997,
+    "igTopReelReach": 13608180,
+    "ttViews": 31763769,
     "ttTopViews": 18100000,
     "ttOver1M": 4,
-    "ttVideoCount": 243,
-    "ytTopViews": 562,
+    "ttVideoCount": 244,
+    "ytTopViews": 567,
     "ytOver1M": 0
   },
   "profiles": {
@@ -1316,15 +1324,15 @@
       "avatar": "/images/profiles/tiktok-avatar.jpg",
       "recent": [
         {
-          "url": "https://www.tiktok.com/@wickieskitchen/video/7715190991833091341",
+          "url": "https://www.tiktok.com/@wickieskitchen/video/7717535910182554894",
           "image": "/images/profiles/tiktok-1.jpg"
         },
         {
-          "url": "https://www.tiktok.com/@wickieskitchen/video/7714452667925531935",
+          "url": "https://www.tiktok.com/@wickieskitchen/video/7715190991833091341",
           "image": "/images/profiles/tiktok-2.jpg"
         },
         {
-          "url": "https://www.tiktok.com/@wickieskitchen/video/7709943173312810270",
+          "url": "https://www.tiktok.com/@wickieskitchen/video/7714452667925531935",
           "image": "/images/profiles/tiktok-3.jpg"
         }
       ]
