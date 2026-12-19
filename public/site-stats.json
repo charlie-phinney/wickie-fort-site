@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-17",
-  "days30": 44,
-  "days7": 7,
+  "updated": "2026-12-19",
+  "days30": 42,
+  "days7": 6,
   "topPages": [
     {
       "path": "/",
@@ -11,7 +11,7 @@
     {
       "path": "/recipes/coconut-lime-braised-chicken",
       "title": "Coconut Lime Braised Chicken",
-      "count": 6
+      "count": 4
     },
     {
       "path": "/recipes/spicy-calabrian-chilli-vodka-sauce",
