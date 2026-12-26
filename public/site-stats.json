@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-24",
-  "days30": 39,
-  "days7": 10,
+  "updated": "2026-12-26",
+  "days30": 37,
+  "days7": 9,
   "topPages": [
     {
       "path": "/",
       "title": "Wickie's Kitchen",
-      "count": 31
+      "count": 30
     },
     {
       "path": "/recipes/coconut-lime-braised-chicken",
       "title": "Coconut Lime Braised Chicken",
-      "count": 4
+      "count": 3
     },
     {
       "path": "/recipes/spicy-calabrian-chilli-vodka-sauce",
