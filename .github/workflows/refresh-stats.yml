@@ -52,10 +52,36 @@ jobs:
       # Deep engagement metrics (per-reel views + reach, likes, engagement,
       # TikTok/YouTube per-video counts). Same never-fail contract; denied API
       # scopes just leave keys unpopulated.
+      - name: Test the stat guards
+        run: node --test scripts/lib/stat-guards.test.mjs
       - name: Refresh deep stats
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: node scripts/fetch-deep-stats.mjs
+      # A number the drop guard has held for 3 days is stuck, not a blip (the
+      # 12/10 YouTube break showed 0 videos past 1M for 18 days and reached
+      # nobody). One email on day 3, same channel as a failed deploy.
+      - name: Email if a stat has been held for 3 days
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          stuck=$(python3 -c '
+          import json, datetime
+          held = json.load(open("src/data/stats.json")).get("deep", {}).get("held", {})
+          today = datetime.date.today()
+          print(", ".join(k for k, d in held.items() if (today - datetime.date.fromisoformat(d)).days == 3))')
+          [ -n "$stuck" ] || { echo "No stat stuck for 3 days."; exit 0; }
+          echo "::warning::Held for 3 days: $stuck"
+          [ -n "$RESEND_API_KEY" ] || { echo "RESEND_API_KEY not set; skipping email"; exit 0; }
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          payload=$(python3 -c 'import json,sys; print(json.dumps({
+            "from": "wickiefort.com stats <alerts@pugs.media>",
+            "to": ["charlie@pugs.media"],
+            "subject": "[wickiefort.com] stat stuck for 3 days: " + sys.argv[2],
+            "text": "The daily refresh has read a collapsed value for 3 days and is showing the last good number instead: " + sys.argv[2] + ".\n\nThe site is not showing a wrong number, but it is not updating. Open the wickie lane to fix the source.\n\nRun: " + sys.argv[1]}))' "$url" "$stuck")
+          curl -sS -o /dev/null -w "resend %{http_code}\n" https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" -H "Content-Type: application/json" \
+            -A "wickie-fort-site-ci" --data "$payload"
       # Website-visitor numbers for the stats card in /admin (GoatCounter,
       # read-statistics token). Same never-fail contract.
       - name: Refresh site-visitor stats

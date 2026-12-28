@@ -15,7 +15,14 @@
   - TikTok, per video        -> yt-dlp (all videos: plays, top video, 1M+ count),
                                 falling back to the profile page's first-page JSON
   - YouTube, per video       -> yt-dlp over /videos + /shorts (top video, 1M+
-                                count); About page for the official video count
+                                count); when yt-dlp returns no Shorts view
+                                counts (YouTube changed the Shorts tab on
+                                12/10/2026), the Shorts tab page itself, sorted
+                                by Popular; About page for the official count
+
+  Last line of defence: guardDrops (scripts/lib/stat-guards.mjs) keeps
+  yesterday's value when a lifetime number collapses, because a partial read
+  is not an empty read.
 
   Derived in src/data/site.ts, not here — this script only records raw facts.
 */
@@ -23,6 +30,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { parseViewText, guardDrops } from './lib/stat-guards.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const STATS_PATH = join(__dirname, '..', 'src', 'data', 'stats.json');
@@ -313,10 +321,92 @@ async function tiktokAvatar() {
 // Per-video YouTube view counts (longform + Shorts tabs) for the top-video
 // and 1M+ composites. The lifetime channel total still comes from the About
 // page in fetch-stats.mjs — this is per-video only.
+// Shorts straight from the channel's Shorts tab. Returns the newest 48 (for
+// the profile-card strip) and newest + most popular 48 together (for the
+// top-video and 1M+ numbers). View counts are YouTube's rounded labels
+// ("38 million views"), the same precision yt-dlp's flat list gave.
+const YT_HEADERS = {
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+  'Accept-Language': 'en-US,en',
+};
+function findAll(node, key, out = []) {
+  if (Array.isArray(node)) for (const v of node) findAll(v, key, out);
+  else if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) {
+      if (k === key) out.push(v);
+      findAll(v, key, out);
+    }
+  }
+  return out;
+}
+function shortsPairs(data) {
+  return findAll(data, 'shortsLockupViewModel')
+    .map((s) => {
+      const id = s.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId;
+      const label =
+        s.overlayMetadata?.secondRow?.metadataParts?.[0]?.text?.content ||
+        s.overlayMetadata?.secondaryText?.content ||
+        s.accessibilityText;
+      return { url: id && `https://www.youtube.com/shorts/${id}`, views: parseViewText(label) };
+    })
+    .filter((p) => p.url && Number.isFinite(p.views));
+}
+async function youtubeShortsFromPage() {
+  try {
+    const res = await fetch('https://www.youtube.com/@wickieskitchen/shorts?hl=en', { headers: YT_HEADERS });
+    if (!res.ok) return { latest: [], all: [] };
+    const html = await res.text();
+    const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+    if (!m) return { latest: [], all: [] };
+    const data = JSON.parse(m[1]);
+    const latest = shortsPairs(data);
+    // The page lists newest first; her biggest Shorts are old. The "Popular"
+    // chip carries a token that returns the same tab sorted by views.
+    const token = findAll(data, 'chipViewModel').find((c) => c.text === 'Popular')?.tapCommand?.innertubeCommand
+      ?.continuationCommand?.token;
+    const version = html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/)?.[1];
+    if (!token || !version) {
+      console.log('::warning::deep: YouTube Shorts tab has no Popular sort — per-video numbers kept from last run.');
+      return { latest, all: [] };
+    }
+    const pop = await fetch('https://www.youtube.com/youtubei/v1/browse?prettyPrint=false', {
+      method: 'POST',
+      headers: { ...YT_HEADERS, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        context: { client: { clientName: 'WEB', clientVersion: version, hl: 'en', gl: 'US' } },
+        continuation: token,
+      }),
+    });
+    const popular = pop.ok ? shortsPairs(await pop.json()) : [];
+    if (!popular.length) return { latest, all: [] };
+    if (popular.length >= 48 && popular[popular.length - 1].views >= 1e6) {
+      console.log('::warning::deep: more than 48 YouTube Shorts are past 1M — the count now needs a second page.');
+    }
+    const byUrl = new Map([...latest, ...popular].map((p) => [p.url, p]));
+    return { latest, all: [...byUrl.values()] };
+  } catch (e) {
+    console.log('deep: YouTube Shorts page fetch failed —', e.message);
+    return { latest: [], all: [] };
+  }
+}
+
 async function youtubeDeep() {
-  const shorts = ytDlpPairs('https://www.youtube.com/@wickieskitchen/shorts');
-  const pairs = [...ytDlpPairs('https://www.youtube.com/@wickieskitchen/videos'), ...shorts];
-  if (!pairs.length) return {};
+  let shorts = ytDlpPairs('https://www.youtube.com/@wickieskitchen/shorts');
+  let shortsAll = shorts;
+  if (!shorts.length) {
+    const page = await youtubeShortsFromPage();
+    shorts = page.latest;
+    shortsAll = page.all;
+    console.log(`deep: YouTube Shorts from the tab page (${shortsAll.length} with view counts).`);
+  }
+  // Her channel is nearly all Shorts: without them the numbers below would
+  // describe two long videos. Keep the last good values instead.
+  if (!shortsAll.length) {
+    console.log('::warning::deep: no YouTube Shorts view counts from yt-dlp or the tab page — keeping last good values.');
+    return {};
+  }
+  const pairs = [...ytDlpPairs('https://www.youtube.com/@wickieskitchen/videos'), ...shortsAll];
   const top = pairs.reduce((a, b) => (b.views > a.views ? b : a));
   let topExact = top.views;
   const exact = parseInt(ytDlpVideo(top.url, 'view_count'), 10);
@@ -368,7 +458,18 @@ async function main() {
   const prev = stats.deep || {};
   const [igd, tt, yt, ytc] = [await instagramDeep(), await tiktokDeep(), await youtubeDeep(), await youtubeCount()];
   // keep-last-good per key: only fetched keys overwrite.
-  stats.deep = { ...prev, ...igd, ...tt, ...yt, ...ytc, updated: new Date().toISOString().slice(0, 10) };
+  const today = new Date().toISOString().slice(0, 10);
+  const { values, held } = guardDrops(prev, { ...igd, ...tt, ...yt, ...ytc });
+  // `held` remembers the first day each number was held, so the workflow can
+  // email once when one stays stuck (see refresh-stats.yml).
+  const heldSince = {};
+  for (const k of held) {
+    heldSince[k] = prev.held?.[k] || today;
+    console.log(`::warning::deep: ${k} fell from ${prev[k]} to a partial-looking value — kept ${prev[k]} (held since ${heldSince[k]}).`);
+  }
+  stats.deep = { ...prev, ...values, updated: today };
+  if (held.length) stats.deep.held = heldSince;
+  else delete stats.deep.held;
   // Profile-card assets, keep-last-good per platform (and per key within a
   // platform, so a fetched avatar never erases yesterday's recent strip).
   const prevProfiles = stats.profiles || {};
@@ -379,10 +480,10 @@ async function main() {
   // Fold IG + TikTok views into today's history entry (fetch-stats wrote it
   // just before this step) so the homepage views ticker measures real growth.
   if (Array.isArray(stats.history) && stats.history.length) {
-    const today = stats.history[stats.history.length - 1];
-    if (today.d === stats.deep.updated) {
-      if (stats.deep.igViews) today.iv = stats.deep.igViews;
-      if (stats.deep.ttViews) today.tv = stats.deep.ttViews;
+    const entry = stats.history[stats.history.length - 1];
+    if (entry.d === stats.deep.updated) {
+      if (stats.deep.igViews) entry.iv = stats.deep.igViews;
+      if (stats.deep.ttViews) entry.tv = stats.deep.ttViews;
     }
   }
   writeFileSync(STATS_PATH, JSON.stringify(stats, null, 2) + '\n');
