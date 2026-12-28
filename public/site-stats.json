@@ -1,12 +1,12 @@
 {
   "updated": "2026-12-28",
-  "days30": 38,
-  "days7": 12,
+  "days30": 53,
+  "days7": 27,
   "topPages": [
     {
       "path": "/",
       "title": "Wickie's Kitchen",
-      "count": 30
+      "count": 45
     },
     {
       "path": "/recipes/coconut-lime-braised-chicken",
