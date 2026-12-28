@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      fail_for_test:
+        description: 'Fail the first attempt on purpose (proves the automatic re-run)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,6 +28,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Planted failure (test only)
+        if: inputs.fail_for_test && github.run_attempt == 1
+        run: exit 1
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Node
@@ -249,9 +257,12 @@ jobs:
   # A red deploy used to reach nobody: bot-authored pushes get no GitHub
   # failure email, so 9/23-9/24 sat broken for 27h until Wickie noticed.
   # Email is the channel Charlie actually reads.
+  # A first failure is re-run once by deploy-rerun.yml (12/18 run 50377399488
+  # failed only because github.com dropped the connection during Checkout);
+  # the email goes out when the second try fails too.
   notify-failure:
     needs: [build, deploy, verify-tinacloud-index]
-    if: failure()
+    if: failure() && github.run_attempt > 1
     runs-on: ubuntu-latest
     steps:
       - name: Email charlie@pugs.media

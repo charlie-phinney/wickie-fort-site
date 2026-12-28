@@ -1,0 +1,24 @@
+# Re-run a failed deploy once. A run cannot re-run itself while it is still
+# in progress, so this sits outside deploy.yml and fires when that run ends.
+# deploy.yml emails Charlie only when the second attempt fails too.
+name: Deploy re-run (once)
+
+on:
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run the failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 60
+          gh run rerun ${{ github.event.workflow_run.id }} --failed -R ${{ github.repository }}
