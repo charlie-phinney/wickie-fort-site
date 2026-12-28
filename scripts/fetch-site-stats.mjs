@@ -22,12 +22,21 @@ if (!TOKEN) {
   process.exit(0);
 }
 
+// GoatCounter answers the runner with a stray 404 on about every other run
+// (12/21, 12/23, 12/25, 12/27; a different endpoint each time; the same
+// requests return 200 when replayed), which left the /admin card a day
+// stale. Three tries, a pause between.
 const api = async (ep) => {
-  const r = await fetch(`${BASE}/${ep}`, {
-    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
-  });
-  if (!r.ok) throw new Error(`${ep} -> ${r.status}`);
-  return r.json();
+  let status;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await fetch(`${BASE}/${ep}`, {
+      headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    });
+    if (r.ok) return r.json();
+    status = r.status;
+    if (attempt < 3) await new Promise((res) => setTimeout(res, 3000 * attempt));
+  }
+  throw new Error(`${ep} -> ${status} after 3 tries`);
 };
 
 const iso = (d) => d.toISOString().slice(0, 10);
